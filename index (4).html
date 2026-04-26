@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GoldLeaf — Investment Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --gold:#C9A84C;--gold-light:#E8C96A;--gold-dim:#8B6F2E;
+  --bg:#0A0804;--bg-card:#13100A;--bg-input:#1C1710;
+  --text:#F5EDD8;--text-muted:#8A7F68;--text-dim:#4A4235;
+  --border:rgba(201,168,76,0.13);--border-h:rgba(201,168,76,0.32);
+  --green:#4CAF6E;--red:#E05555;--blue:#5B9BD5;
+  --fd:'Playfair Display',Georgia,serif;--fb:'DM Sans',sans-serif;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--fb);}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+/* TOAST */
+#toast{position:fixed;bottom:20px;right:20px;background:var(--bg-card);border:1px solid var(--border-h);border-radius:10px;padding:11px 18px;font-size:13px;z-index:9999;transform:translateY(60px);opacity:0;transition:all .3s;pointer-events:none;max-width:300px;}
+#toast.show{transform:translateY(0);opacity:1;}
+
+/* MODAL */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;}
+.mo.open{opacity:1;pointer-events:all;}
+.mb{background:var(--bg-card);border:1px solid var(--border-h);border-radius:14px;padding:2rem;width:92%;max-width:400px;position:relative;transform:scale(.96);transition:transform .2s;}
+.mo.open .mb{transform:scale(1);}
+.mc{position:absolute;top:14px;right:16px;background:none;border:none;color:var(--text-muted);font-size:20px;cursor:pointer;line-height:1;}
+.mt{font-family:var(--fd);font-size:19px;color:var(--gold);margin-bottom:3px;}
+.ms{font-size:12px;color:var(--text-muted);margin-bottom:1.4rem;}
+
+/* APP */
+.app{display:flex;height:100vh;overflow:hidden;}
+.screen{display:none;width:100%;}
+.screen.active{display:flex;}
+
+/* LOGIN */
+#ls{align-items:center;justify-content:center;background:var(--bg);position:relative;overflow:hidden;}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none;}
+.orb.a{width:380px;height:380px;background:rgba(201,168,76,.06);top:-120px;left:-80px;}
+.orb.b{width:280px;height:280px;background:rgba(201,168,76,.04);bottom:-80px;right:-60px;}
+.lc{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:2.5rem 2rem;width:100%;max-width:380px;position:relative;z-index:1;}
+.ll{font-family:var(--fd);font-size:26px;color:var(--gold);letter-spacing:2px;text-align:center;}
+.lt{font-size:10px;color:var(--text-muted);text-align:center;letter-spacing:3px;text-transform:uppercase;margin-bottom:2rem;margin-top:3px;}
+.lerr{background:rgba(224,85,85,.1);border:1px solid rgba(224,85,85,.25);border-radius:8px;padding:9px 12px;font-size:12px;color:var(--red);margin-bottom:1rem;display:none;}
+.lbl{font-size:10px;color:var(--text-muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px;display:block;}
+.linp{width:100%;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;padding:11px 14px;color:var(--text);font-size:14px;font-family:var(--fb);margin-bottom:1rem;outline:none;transition:border .2s;}
+.linp:focus{border-color:var(--gold-dim);}
+.lbtn{width:100%;background:var(--gold);color:var(--bg);border:none;border-radius:8px;padding:13px;font-size:14px;font-weight:600;font-family:var(--fb);cursor:pointer;letter-spacing:.5px;transition:all .2s;}
+.lbtn:hover{background:var(--gold-light);transform:translateY(-1px);}
+.lhint{font-size:11px;color:var(--text-dim);text-align:center;margin-top:12px;}
+.lhint b{color:var(--gold-dim);}
+
+/* SIDEBAR */
+.sb{width:205px;min-width:205px;background:var(--bg-card);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;overflow-y:auto;}
+.sl{font-family:var(--fd);font-size:17px;color:var(--gold);padding:1.4rem 1.2rem 1.2rem;border-bottom:1px solid var(--border);}
+.sl span{display:block;font-family:var(--fb);font-size:9px;color:var(--text-muted);letter-spacing:2.5px;text-transform:uppercase;margin-top:3px;}
+.ns{font-size:9px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;padding:.9rem 1.2rem .35rem;}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 1.2rem;font-size:13px;color:var(--text-muted);cursor:pointer;transition:all .15s;border-left:2px solid transparent;}
+.ni:hover{color:var(--text);background:rgba(201,168,76,.05);}
+.ni.active{color:var(--gold);border-left-color:var(--gold);background:rgba(201,168,76,.07);}
+.nic{font-size:14px;width:17px;text-align:center;}
+.sbottom{margin-top:auto;padding:1rem 1.2rem;border-top:1px solid var(--border);}
+.ua{width:30px;height:30px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--bg);flex-shrink:0;}
+.uinfo{font-size:12px;color:var(--text-muted);}
+.uinfo strong{display:block;font-size:13px;color:var(--text);}
+.logoutbtn{width:100%;background:none;border:1px solid var(--border);border-radius:7px;color:var(--text-muted);font-size:12px;font-family:var(--fb);cursor:pointer;padding:7px;margin-top:9px;transition:all .15s;}
+.logoutbtn:hover{border-color:var(--red);color:var(--red);}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;background:var(--bg);}
+.page{display:none;padding:1.4rem;animation:fi .25s ease;}
+.page.active{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+.pt{font-family:var(--fd);font-size:21px;margin-bottom:3px;}
+.ps{font-size:12px;color:var(--text-muted);margin-bottom:1.3rem;}
+
+/* BANNER */
+.banner{border-radius:13px;border:1px solid var(--border);background:var(--bg-card);position:relative;height:125px;margin-bottom:1.2rem;display:flex;align-items:center;padding:0 1.6rem;overflow:hidden;}
+.bpat{position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 28px,rgba(201,168,76,.022) 28px,rgba(201,168,76,.022) 29px);pointer-events:none;}
+.bglow{position:absolute;left:-50px;top:-50px;width:180px;height:180px;background:radial-gradient(circle,rgba(201,168,76,.07) 0%,transparent 70%);}
+.bcont{position:relative;z-index:1;}
+.bgreet{font-size:11px;color:var(--text-muted);letter-spacing:2px;text-transform:uppercase;}
+.bname{font-family:var(--fd);font-size:23px;color:var(--gold);}
+.bstat{font-size:11px;color:var(--text-muted);margin-top:5px;display:flex;align-items:center;gap:5px;}
+.ldot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pu 2s infinite;}
+@keyframes pu{0%,100%{opacity:1;}50%{opacity:.3;}}
+.bright{position:absolute;right:1.6rem;top:50%;transform:translateY(-50%);text-align:right;}
+.bnum{font-family:var(--fd);font-size:21px;color:var(--green);}
+.blbl{font-size:10px;color:var(--text-muted);letter-spacing:1px;}
+
+/* CARDS */
+.sg{display:grid;gap:10px;margin-bottom:1.2rem;}
+.g2{grid-template-columns:repeat(2,1fr);}
+.g3{grid-template-columns:repeat(3,1fr);}
+.g4{grid-template-columns:repeat(4,1fr);}
+.sc{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1rem 1.1rem;transition:border .2s;}
+.sc:hover{border-color:var(--border-h);}
+.slbl{font-size:10px;color:var(--text-muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:7px;}
+.sv{font-family:var(--fd);font-size:23px;}
+.sv.gold{color:var(--gold);}
+.sv.green{color:var(--green);}
+.sv.red{color:var(--red);}
+.sdelta{font-size:11px;color:var(--text-muted);margin-top:5px;}
+.sdelta.up{color:var(--green);}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1.1rem;}
+.ctitle{font-size:10px;color:var(--text-muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:.8rem;display:flex;align-items:center;justify-content:space-between;}
+.ctr{font-size:12px;color:var(--gold);letter-spacing:0;}
+.s2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.2rem;}
+
+/* BUTTONS */
+.ar{display:flex;gap:9px;margin-bottom:1.2rem;flex-wrap:wrap;}
+.btn{padding:10px 16px;border-radius:8px;border:1px solid var(--border);background:var(--bg-card);cursor:pointer;font-family:var(--fb);font-size:13px;color:var(--text);display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:all .2s;white-space:nowrap;}
+.btn:hover{border-color:var(--border-h);transform:translateY(-1px);}
+.btn.p{background:var(--gold);color:var(--bg);border-color:var(--gold);font-weight:600;}
+.btn.p:hover{background:var(--gold-light);}
+.btn.d{border-color:rgba(224,85,85,.3);color:var(--red);}
+.btn.d:hover{background:rgba(224,85,85,.08);}
+.btn.g{border-color:rgba(76,175,110,.3);color:var(--green);}
+.btn.sm{padding:6px 11px;font-size:12px;}
+.btn.full{width:100%;}
+
+/* TOGGLE */
+.toggle{position:relative;width:44px;height:24px;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;}
+.tslider{position:absolute;inset:0;background:var(--bg-input);border:1px solid var(--border);border-radius:24px;cursor:pointer;transition:.3s;}
+.tslider:before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:var(--text-muted);border-radius:50%;transition:.3s;}
+.toggle input:checked+.tslider{background:var(--green);border-color:var(--green);}
+.toggle input:checked+.tslider:before{transform:translateX(20px);background:#fff;}
+
+/* FORM */
+.fg{margin-bottom:11px;}
+.fl{font-size:10px;color:var(--text-muted);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:5px;display:block;}
+.fi{width:100%;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:13px;font-family:var(--fb);outline:none;transition:border .2s;}
+.fi:focus{border-color:var(--gold-dim);}
+.fsel{width:100%;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:13px;font-family:var(--fb);outline:none;cursor:pointer;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+/* SEARCH */
+.sw{position:relative;margin-bottom:1rem;}
+.si{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:14px;pointer-events:none;}
+.sinp{width:100%;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;padding:10px 12px 10px 36px;color:var(--text);font-size:13px;font-family:var(--fb);outline:none;}
+.sinp:focus{border-color:var(--gold-dim);}
+
+/* TABLE */
+.tw{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{text-align:left;padding:9px 10px;font-size:10px;color:var(--text-muted);letter-spacing:1.2px;text-transform:uppercase;border-bottom:1px solid var(--border);font-weight:500;}
+td{padding:10px 10px;border-bottom:1px solid rgba(201,168,76,.04);color:var(--text);vertical-align:middle;}
+tr:hover td{background:rgba(201,168,76,.025);}
+tr:last-child td{border-bottom:none;}
+
+/* BADGES */
+.badge{display:inline-block;font-size:10px;padding:3px 8px;border-radius:10px;font-weight:500;}
+.badge.g{background:rgba(76,175,110,.12);color:var(--green);}
+.badge.r{background:rgba(224,85,85,.12);color:var(--red);}
+.badge.gold{background:rgba(201,168,76,.12);color:var(--gold);}
+.badge.b{background:rgba(91,155,213,.12);color:var(--blue);}
+
+/* PLAN */
+.plancard{background:var(--bg-card);border:1px solid var(--border);border-radius:13px;padding:1.2rem;transition:all .2s;}
+.plancard:hover{border-color:var(--border-h);transform:translateY(-2px);}
+.plancard.feat{border-color:var(--gold-dim);}
+.pcname{font-family:var(--fd);font-size:18px;margin-bottom:3px;}
+.pcdep{font-size:11px;color:var(--text-muted);margin-bottom:9px;}
+.pcrate{font-size:30px;color:var(--green);font-weight:600;line-height:1;}
+.pcsub{font-size:11px;color:var(--text-muted);margin-top:3px;margin-bottom:10px;}
+.pcbox{background:var(--bg-input);border-radius:7px;padding:8px 10px;font-size:12px;color:var(--text-muted);margin-bottom:10px;}
+.pctag{font-size:9px;background:rgba(201,168,76,.12);color:var(--gold);border-radius:4px;padding:2px 7px;letter-spacing:1px;text-transform:uppercase;}
+
+/* TASK */
+.titem{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid rgba(201,168,76,.05);}
+.titem:last-child{border-bottom:none;}
+.tck{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border-h);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:10px;transition:all .2s;flex-shrink:0;}
+.tck.done{background:var(--green);border-color:var(--green);color:#fff;}
+.ttxt{font-size:13px;color:var(--text-muted);flex:1;}
+.ttxt.done{text-decoration:line-through;color:var(--text-dim);}
+.tpts{font-size:11px;color:var(--gold);font-weight:500;}
+
+/* PROGRESS */
+.pw{background:var(--bg-input);border-radius:4px;height:5px;overflow:hidden;}
+.pf{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--gold-dim),var(--gold));transition:width .6s ease;}
+
+/* REF */
+.rbox{background:var(--bg-input);border:1px dashed var(--border-h);border-radius:8px;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;margin-top:8px;}
+.rcode{font-size:12px;color:var(--gold);letter-spacing:2px;font-family:monospace;}
+.rrow{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(201,168,76,.05);}
+.rrow:last-child{border-bottom:none;}
+.rrank{width:24px;height:24px;border-radius:50%;background:rgba(201,168,76,.1);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--gold);font-weight:600;flex-shrink:0;}
+
+/* CHART */
+.cw{position:relative;width:100%;}
+
+/* DEPOSIT MODAL */
+.adisplay{font-family:var(--fd);font-size:34px;color:var(--gold);text-align:center;padding:.8rem 0;letter-spacing:2px;}
+
+/* WORKER ROW */
+.wrow{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(201,168,76,.05);}
+.wrow:last-child{border-bottom:none;}
+.wavatar{width:34px;height:34px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--bg);flex-shrink:0;}
+.wname{font-size:13px;font-weight:500;}
+.wid{font-size:11px;color:var(--text-muted);}
+.wbal{font-size:13px;color:var(--gold);font-weight:500;}
+
+/* EMPTY */
+.empty{text-align:center;padding:2.5rem;color:var(--text-muted);font-size:13px;}
+
+/* TAB ROW */
+.tabrow{display:flex;gap:6px;margin-bottom:1rem;}
+.tabbtn{padding:6px 14px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text-muted);font-size:12px;font-family:var(--fb);cursor:pointer;transition:all .15s;}
+.tabbtn.active{background:var(--gold);color:var(--bg);border-color:var(--gold);font-weight:600;}
+
+/* NOTIFICATION */
+.nbadge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:10px;}
+
+/* HAMBURGER / MOBILE NAV */
+.hbtn{display:none;position:fixed;top:12px;left:12px;z-index:1100;background:var(--bg-card);border:1px solid var(--border-h);border-radius:9px;width:40px;height:40px;align-items:center;justify-content:center;cursor:pointer;flex-direction:column;gap:5px;padding:0;}
+.hbtn span{display:block;width:18px;height:2px;background:var(--gold);border-radius:2px;transition:all .3s;}
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:900;}
+
+@media(max-width:680px){
+  .hbtn{display:flex;}
+  .sb{position:fixed;left:-220px;top:0;height:100vh;z-index:1000;transition:left .3s ease;box-shadow:none;}
+  .sb.open{left:0;box-shadow:4px 0 30px rgba(0,0,0,.5);}
+  .sb-overlay.open{display:block;}
+  .main{width:100%;padding-top:52px;}
+  .app{flex-direction:column;}
+  .page{padding-top:0;}
+  .sg.g3{grid-template-columns:repeat(2,1fr);}
+  .sg.g4{grid-template-columns:repeat(2,1fr);}
+  .s2{grid-template-columns:1fr;}
+  .frow{grid-template-columns:1fr;}
+  .banner{height:auto;padding:1rem 1.2rem;}
+  .bright{position:static;transform:none;margin-top:.5rem;}
+  #ls .lc{margin:1rem;width:calc(100% - 2rem);}
+}
+/* CHAT */
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 160px);background:var(--bg-card);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.chat-members{padding:8px 14px;border-bottom:1px solid var(--border);font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:36px;}
+.cmem{display:inline-flex;align-items:center;gap:5px;background:rgba(201,168,76,.08);border-radius:10px;padding:2px 8px;font-size:11px;}
+.cmem .ldot{width:5px;height:5px;}
+.chat-box{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:10px;}
+.chat-input-row{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--border);background:var(--bg-card);}
+.chat-inp{flex:1;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;padding:10px 13px;color:var(--text);font-size:13px;font-family:var(--fb);outline:none;}
+.chat-inp:focus{border-color:var(--gold-dim);}
+.cmsg{display:flex;flex-direction:column;max-width:75%;}
+.cmsg.me{align-self:flex-end;align-items:flex-end;}
+.cmsg.other{align-self:flex-start;align-items:flex-start;}
+.cmsg.admin-msg{align-self:flex-start;align-items:flex-start;}
+.cmsg-name{font-size:10px;color:var(--text-muted);margin-bottom:3px;letter-spacing:.5px;}
+.cmsg-name.admin-name{color:var(--red);}
+.cmsg-bubble{padding:9px 13px;border-radius:12px;font-size:13px;line-height:1.45;word-break:break-word;}
+.cmsg.me .cmsg-bubble{background:var(--gold);color:var(--bg);border-bottom-right-radius:3px;}
+.cmsg.other .cmsg-bubble{background:var(--bg-input);border:1px solid var(--border);border-bottom-left-radius:3px;}
+.cmsg.admin-msg .cmsg-bubble{background:rgba(224,85,85,.12);border:1px solid rgba(224,85,85,.25);border-bottom-left-radius:3px;}
+.cmsg-time{font-size:10px;color:var(--text-dim);margin-top:3px;}
+.chat-empty{text-align:center;color:var(--text-muted);font-size:13px;margin:auto;padding:2rem;}
+
+/* ANNOUNCEMENTS */
+.ann-list{display:flex;flex-direction:column;gap:10px;}
+.ann-card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1rem 1.2rem;border-left:3px solid var(--gold);}
+.ann-card.success{border-left-color:var(--green);}
+.ann-card.warn{border-left-color:#E09B35;}
+.ann-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.ann-body{font-size:13px;color:var(--text-muted);line-height:1.5;}
+.ann-meta{font-size:10px;color:var(--text-dim);margin-top:7px;}
+
+@media(max-width:680px){
+  .chat-wrap{height:calc(100vh - 200px);}
+  .cmsg{max-width:88%;}
+}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<!-- Hamburger Button -->
+<button class="hbtn" id="hbtn" onclick="toggleSidebar()" aria-label="Menu">
+  <span id="hb1"></span><span id="hb2"></span><span id="hb3"></span>
+</button>
+<!-- Sidebar Overlay -->
+<div class="sb-overlay" id="sbOverlay" onclick="closeSidebar()"></div>
+
+<!-- ══════ DEPOSIT MODAL ══════ -->
+<div class="mo" id="mDeposit">
+  <div class="mb" style="position:relative;">
+    <button class="mc" onclick="cm('mDeposit')">✕</button>
+    <div class="mt">Deposit Funds</div>
+    <div class="ms">Add money to your account</div>
+    <div class="fg"><label class="fl">Amount (PKR)</label>
+      <input class="fi" type="number" id="depAmt" placeholder="Minimum ₨1,500" oninput="document.getElementById('depDisp').textContent='₨ '+(parseInt(this.value)||0).toLocaleString()"/>
+    </div>
+    <div class="adisplay" id="depDisp">₨ 0</div>
+    <div style="font-size:11px;color:var(--text-muted);text-align:center;margin-bottom:1rem;">Available plans start from ₨1,500</div>
+    <div class="fg"><label class="fl">Plan</label>
+      <select class="fsel" id="depPlan">
+        <option>Plan A — ₨1,500 → 8% monthly</option>
+        <option selected>Plan B — ₨5,000 → 12% monthly</option>
+        <option>Plan C — ₨10,000 → 15% monthly</option>
+        <option>Plan D — ₨25,000 → 20% monthly</option>
+      </select>
+    </div>
+    <div class="fg"><label class="fl">Payment Method</label>
+      <select class="fsel"><option>JazzCash</option><option>EasyPaisa</option><option>Bank Transfer</option></select>
+    </div>
+    <button class="btn p full" onclick="confirmDeposit()">Confirm Deposit ↑</button>
+  </div>
+</div>
+
+<!-- ══════ WITHDRAW MODAL ══════ -->
+<div class="mo" id="mWithdraw">
+  <div class="mb" style="position:relative;">
+    <button class="mc" onclick="cm('mWithdraw')">✕</button>
+    <div class="mt">Withdraw Funds</div>
+    <div class="ms">Transfer to your account</div>
+    <div class="fg"><label class="fl">Amount (PKR)</label>
+      <input class="fi" type="number" id="wthAmt" placeholder="Enter amount" oninput="document.getElementById('wthDisp').textContent='₨ '+(parseInt(this.value)||0).toLocaleString()"/>
+    </div>
+    <div class="adisplay" id="wthDisp">₨ 0</div>
+    <div style="font-size:11px;color:var(--text-muted);text-align:center;margin-bottom:1rem;" id="wthBalHint">Available: ₨0</div>
+    <div class="fg"><label class="fl">Withdraw To</label>
+      <select class="fsel"><option>JazzCash</option><option>EasyPaisa</option><option>Bank Account</option></select>
+    </div>
+    <div class="fg"><label class="fl">PIN (any 4 digits)</label>
+      <input class="fi" type="password" maxlength="4" placeholder="••••"/>
+    </div>
+    <button class="btn p full" onclick="confirmWithdraw()">Confirm Withdrawal ↓</button>
+  </div>
+</div>
+
+<!-- ══════ ADD WORKER MODAL ══════ -->
+<div class="mo" id="mAddWorker">
+  <div class="mb" style="position:relative;">
+    <button class="mc" onclick="cm('mAddWorker')">✕</button>
+    <div class="mt">Add New Worker</div>
+    <div class="ms">Create worker account — they can login right away</div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Full Name</label><input class="fi" type="text" id="wnName" placeholder="e.g. Ali Hassan"/></div>
+      <div class="fg"><label class="fl">Worker ID</label><input class="fi" type="text" id="wnId" placeholder="e.g. WRK-0250"/></div>
+    </div>
+    <div class="fg"><label class="fl">Password</label><input class="fi" type="text" id="wnPass" placeholder="Set login password"/></div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Plan</label>
+        <select class="fsel" id="wnPlan"><option>Plan A</option><option>Plan B</option><option>Plan C</option><option>Plan D</option></select>
+      </div>
+      <div class="fg"><label class="fl">Initial Balance (₨)</label><input class="fi" type="number" id="wnBal" placeholder="0"/></div>
+    </div>
+    <div class="fg"><label class="fl">Phone</label><input class="fi" type="text" id="wnPhone" placeholder="03XX-XXXXXXX"/></div>
+    <div class="fg"><label class="fl">Referred By (Worker ID) <span style="color:var(--gold);font-size:10px;">— optional, ₨300 bonus</span></label><input class="fi" type="text" id="wnRef" placeholder="e.g. WRK-0042"/></div>
+    <button class="btn p full" onclick="addWorker()">Add Worker +</button>
+  </div>
+</div>
+
+<!-- ══════ EDIT WORKER MODAL ══════ -->
+<div class="mo" id="mEditWorker">
+  <div class="mb" style="position:relative;">
+    <button class="mc" onclick="cm('mEditWorker')">✕</button>
+    <div class="mt">Edit Worker</div>
+    <div class="ms" id="ewSub">Editing worker</div>
+    <div class="fg"><label class="fl">Full Name</label><input class="fi" type="text" id="ewName"/></div>
+    <div class="fg"><label class="fl">New Password (leave blank to keep)</label><input class="fi" type="text" id="ewPass" placeholder="New password"/></div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Balance (₨)</label><input class="fi" type="number" id="ewBal"/></div>
+      <div class="fg"><label class="fl">Profit (₨)</label><input class="fi" type="number" id="ewProfit"/></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Plan</label>
+        <select class="fsel" id="ewPlan"><option>Plan A</option><option>Plan B</option><option>Plan C</option><option>Plan D</option></select>
+      </div>
+      <div class="fg"><label class="fl">Status</label>
+        <select class="fsel" id="ewStatus"><option>active</option><option>inactive</option></select>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn d full" onclick="deleteWorker()">🗑 Delete</button>
+      <button class="btn p full" onclick="saveWorker()">Save Changes ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ VIEW WORKER MODAL (Admin sees worker detail) ══════ -->
+<div class="mo" id="mViewWorker">
+  <div class="mb" style="position:relative;max-width:480px;">
+    <button class="mc" onclick="cm('mViewWorker')">✕</button>
+    <div class="mt" id="vwTitle">Worker Detail</div>
+    <div class="ms" id="vwId">ID</div>
+    <div class="sg g2" style="margin-bottom:1rem;" id="vwStats"></div>
+    <div class="card" style="margin-bottom:10px;">
+      <div class="ctitle">Recent Transactions</div>
+      <div id="vwTx"></div>
+    </div>
+    <button class="btn full" onclick="cm('mViewWorker');openEdit(currentViewIdx)">Edit This Worker →</button>
+  </div>
+</div>
+
+<!-- ══════ LOGIN ══════ -->
+<div class="screen active" id="ls">
+  <div class="orb a"></div><div class="orb b"></div>
+  <div class="lc">
+    <div class="ll">◈ GoldLeaf</div>
+    <div class="lt">Investment Platform</div>
+    <div class="lerr" id="lerr">❌ Invalid ID or Password</div>
+    <label class="lbl">User ID</label>
+    <input class="linp" type="text" id="lid" placeholder="e.g. WRK-0042 or ADMIN-001" onkeydown="if(event.key==='Enter')doLogin()"/>
+    <label class="lbl">Password</label>
+    <input class="linp" type="password" id="lpass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+    <button class="lbtn" onclick="doLogin()">Sign In →</button>
+    <div class="lhint">Admin: <b>ADMIN-001</b> / <b>admin123</b></div>
+  </div>
+</div>
+
+<!-- ══════ WORKER SCREEN ══════ -->
+<div class="screen" id="ws">
+  <div class="sb" id="wSB">
+    <div class="sl">◈ GoldLeaf<span>Worker Portal</span></div>
+    <div class="ns">Main</div>
+    <div class="ni active" id="wn-ov" onclick="wP('ov')"><span class="nic">⬡</span> Overview</div>
+    <div class="ni" id="wn-pl" onclick="wP('pl')"><span class="nic">◆</span> Plans</div>
+    <div class="ni" id="wn-tk" onclick="wP('tk')"><span class="nic">✦</span> Tasks <span class="nbadge" id="taskBadge">0</span></div>
+    <div class="ni" id="wn-gr" onclick="wP('gr')"><span class="nic">◉</span> Growth</div>
+    <div class="ns">Network</div>
+    <div class="ni" id="wn-rf" onclick="wP('rf')"><span class="nic">◎</span> Referral</div>
+    <div class="ni" id="wn-tx" onclick="wP('tx')"><span class="nic">≡</span> Transactions</div>
+    <div class="ns">Community</div>
+    <div class="ni" id="wn-ch" onclick="wP('ch')"><span class="nic">💬</span> Community Chat <span class="nbadge" id="chatBadgeW" style="display:none;">●</span></div>
+    <div class="ni" id="wn-an" onclick="wP('an')"><span class="nic">📢</span> Announcements <span class="nbadge" id="annBadgeW" style="display:none;">●</span></div>
+    <div class="ns">Account</div>
+    <div class="ni" id="wn-pf" onclick="wP('pf')"><span class="nic">◯</span> Profile</div>
+    <div class="sbottom">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:9px;">
+        <div class="ua" id="wAvatar">AK</div>
+        <div class="uinfo"><strong id="wName">-</strong><span id="wIdDisp">-</span></div>
+      </div>
+      <button class="logoutbtn" onclick="doLogout()">← Sign Out</button>
+    </div>
+  </div>
+  <div class="main" id="wMain">
+    <!-- OVERVIEW -->
+    <div class="page active" id="wp-ov">
+      <div class="banner">
+        <div class="bpat"></div><div class="bglow"></div>
+        <div class="bcont">
+          <div class="bgreet">Good day,</div>
+          <div class="bname" id="bName">-</div>
+          <div class="bstat"><span class="ldot"></span><span id="bPlan">Portfolio active</span></div>
+        </div>
+        <div class="bright">
+          <div class="bnum" id="bReturn">+0%</div>
+          <div class="blbl">Monthly return</div>
+        </div>
+      </div>
+      <div class="sg g3">
+        <div class="sc"><div class="slbl">Balance</div><div class="sv gold" id="wBalCard">₨0</div><div class="sdelta up" id="wBalDelta">—</div></div>
+        <div class="sc"><div class="slbl">Total Profit</div><div class="sv green" id="wProfCard">₨0</div><div class="sdelta up">Cumulative</div></div>
+        <div class="sc"><div class="slbl">Active Plan</div><div class="sv" id="wPlanCard" style="font-size:16px;margin-top:4px;">—</div><div class="sdelta" id="wPlanRate">—</div></div>
+      </div>
+      <div class="ar">
+        <button class="btn p" onclick="om('mDeposit')">↑ Deposit</button>
+        <button class="btn" onclick="openWithdraw()">↓ Withdraw</button>
+        <button class="btn g" onclick="wP('rf')">⇌ Referral</button>
+        <button class="btn" onclick="wP('pl')">◆ Plans</button>
+      </div>
+      <div class="card" style="margin-bottom:1.2rem;">
+        <div class="ctitle">Live Portfolio Ticker <span class="ctr" style="display:flex;align-items:center;gap:4px;"><span class="ldot"></span>Live</span></div>
+        <div class="cw" style="height:120px;"><canvas id="tickerC"></canvas></div>
+      </div>
+      <div class="s2">
+        <div class="card">
+          <div class="ctitle">Today's Tasks <span class="ctr" id="ovTaskProg">0/0</span></div>
+          <div id="ovTasks"></div>
+          <div class="pw" style="margin-top:10px;"><div class="pf" id="ovProg" style="width:0%"></div></div>
+          <button class="btn sm full" style="margin-top:10px;" onclick="wP('tk')">All tasks →</button>
+        </div>
+        <div class="card">
+          <div class="ctitle">Recent Transactions</div>
+          <div id="ovTx"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLANS -->
+    <div class="page" id="wp-pl">
+      <div class="pt">Investment Plans</div>
+      <div class="ps">Choose a plan — earn monthly returns on your deposit</div>
+      <div class="sg g2" id="plGrid"></div>
+    </div>
+
+    <!-- TASKS -->
+    <div class="page" id="wp-tk">
+      <div class="pt">Daily Tasks</div>
+      <div class="ps">Complete tasks to earn reward points</div>
+      <div class="sg g3">
+        <div class="sc"><div class="slbl">Points Earned</div><div class="sv gold" id="tkPts">0</div></div>
+        <div class="sc"><div class="slbl">Completed</div><div class="sv" id="tkDone">0/0</div></div>
+        <div class="sc"><div class="slbl">Streak</div><div class="sv green">7 days 🔥</div></div>
+      </div>
+      <div class="card">
+        <div class="ctitle">Today's Checklist <span class="ctr" id="tkProg">0/0 done</span></div>
+        <div class="pw" style="margin-bottom:1rem;"><div class="pf" id="tkProgBar" style="width:0%"></div></div>
+        <div id="tkList"></div>
+      </div>
+    </div>
+
+    <!-- GROWTH -->
+    <div class="page" id="wp-gr">
+      <div class="pt">Investment Growth</div>
+      <div class="ps">Track your portfolio over time</div>
+      <div class="sg g4">
+        <div class="sc"><div class="slbl">12-Mo Profit</div><div class="sv green" id="grProfit">₨0</div></div>
+        <div class="sc"><div class="slbl">ROI</div><div class="sv gold" id="grROI">0%</div></div>
+        <div class="sc"><div class="slbl">Best Month</div><div class="sv">Dec</div></div>
+        <div class="sc"><div class="slbl">Tier</div><div class="sv" style="font-size:15px;margin-top:4px;" id="grTier">—</div></div>
+      </div>
+      <div class="card">
+        <div class="ctitle">Monthly Growth</div>
+        <div class="cw" style="height:210px;"><canvas id="growthC"></canvas></div>
+      </div>
+      <div class="card" style="margin-top:10px;">
+        <div class="ctitle">Portfolio Breakdown</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:center;">
+          <div class="cw" style="height:150px;"><canvas id="pieC"></canvas></div>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span style="width:10px;height:10px;border-radius:2px;background:#C9A84C;display:inline-block;"></span><span style="font-size:12px;">Deposit</span></div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span style="width:10px;height:10px;border-radius:2px;background:#4CAF6E;display:inline-block;"></span><span style="font-size:12px;">Profit</span></div>
+            <div style="display:flex;align-items:center;gap:8px;"><span style="width:10px;height:10px;border-radius:2px;background:#5B9BD5;display:inline-block;"></span><span style="font-size:12px;">Referral Bonus</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REFERRAL -->
+    <div class="page" id="wp-rf">
+      <div class="pt">Referral Program</div>
+      <div class="ps">Earn ₨300 per worker you refer</div>
+      <div class="sg g3">
+        <div class="sc"><div class="slbl">Referred</div><div class="sv gold" id="rfCount">0</div></div>
+        <div class="sc"><div class="slbl">Bonus Earned</div><div class="sv green" id="rfBonus">₨0</div></div>
+        <div class="sc"><div class="slbl">Pending</div><div class="sv">₨0</div></div>
+      </div>
+      <div class="card" style="margin-bottom:1.2rem;">
+        <div class="ctitle">Your Referral Link</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Share this link to earn ₨300 per active signup</div>
+        <div class="rbox"><span class="rcode" id="refLink">goldleaf.app/ref/—</span><button class="btn sm" onclick="copyRef()">Copy</button></div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn sm" onclick="toast('Opening WhatsApp…')">WhatsApp</button>
+          <button class="btn sm" onclick="toast('Opening SMS…')">SMS</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ctitle">My Referrals</div>
+        <div id="rfList"><div class="empty">No referrals yet</div></div>
+      </div>
+    </div>
+
+    <!-- TRANSACTIONS -->
+    <div class="page" id="wp-tx">
+      <div class="pt">My Transactions</div>
+      <div class="ps">Full history of all your activity</div>
+      <div class="sw"><span class="si">⌕</span><input class="sinp" type="text" placeholder="Search transactions…" oninput="filterTable(this.value,'myTxTbl')"/></div>
+      <div class="card tw"><table id="myTxTbl"><thead><tr><th>Type</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th></tr></thead><tbody id="myTxBody"></tbody></table></div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="page" id="wp-pf">
+      <div class="pt">My Profile</div>
+      <div class="ps">Manage your account</div>
+      <div class="s2">
+        <div class="card">
+          <div class="ctitle">Personal Info</div>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:1rem;">
+            <div class="ua" style="width:50px;height:50px;font-size:18px;" id="pfAvatar">?</div>
+            <div>
+              <div style="font-family:var(--fd);font-size:17px;" id="pfName">—</div>
+              <div style="font-size:12px;color:var(--text-muted);" id="pfId">—</div>
+              <span class="badge g" style="margin-top:4px;">Active</span>
+            </div>
+          </div>
+          <div class="fg"><label class="fl">Phone</label><input class="fi" type="text" id="pfPhone" placeholder="03XX-XXXXXXX"/></div>
+          <div class="fg"><label class="fl">Email</label><input class="fi" type="email" id="pfEmail" placeholder="your@email.com"/></div>
+          <button class="btn p" onclick="saveProfile()">Save Changes</button>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:10px;">
+            <div class="ctitle">Security</div>
+            <div class="fg"><label class="fl">Current Password</label><input class="fi" type="password" placeholder="••••••••"/></div>
+            <div class="fg"><label class="fl">New Password</label><input class="fi" type="password" id="pfNewPass" placeholder="New password"/></div>
+            <button class="btn" onclick="changePass()">Update Password</button>
+          </div>
+          <div class="card">
+            <div class="ctitle">My Plan Info</div>
+            <div class="rrow"><span style="font-size:13px;color:var(--text-muted);">Current Plan</span><strong id="pfPlan">—</strong></div>
+            <div class="rrow"><span style="font-size:13px;color:var(--text-muted);">Balance</span><strong style="color:var(--gold);" id="pfBal">₨0</strong></div>
+            <div class="rrow"><span style="font-size:13px;color:var(--text-muted);">Total Profit</span><strong style="color:var(--green);" id="pfProfit">₨0</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- COMMUNITY CHAT (Worker) -->
+    <div class="page" id="wp-ch">
+      <div class="pt">Community Chat</div>
+      <div class="ps">GoldLeaf Workers Community 💬</div>
+      <div class="chat-wrap">
+        <div class="chat-members" id="wChatMembers"></div>
+        <div class="chat-box" id="wChatBox"></div>
+        <div class="chat-input-row">
+          <input class="chat-inp" id="wChatInp" type="text" placeholder="Type a message…" onkeydown="if(event.key==='Enter')sendChat()"/>
+          <button class="btn p" onclick="sendChat()">Send ➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANNOUNCEMENTS (Worker view) -->
+    <div class="page" id="wp-an">
+      <div class="pt">Announcements</div>
+      <div class="ps">Important notices from Admin 📢</div>
+      <div class="ann-list" id="wAnnList"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════ ADMIN SCREEN ══════ -->
+<div class="screen" id="as">
+  <div class="sb">
+    <div class="sl">◈ GoldLeaf<span>Admin Panel</span></div>
+    <div class="ns">Overview</div>
+    <div class="ni active" id="an-ad" onclick="aP('ad')"><span class="nic">⬡</span> Dashboard</div>
+    <div class="ns">Management</div>
+    <div class="ni" id="an-aw" onclick="aP('aw')"><span class="nic">◆</span> Workers</div>
+    <div class="ni" id="an-at" onclick="aP('at')"><span class="nic">≡</span> Transactions</div>
+    <div class="ni" id="an-ap" onclick="aP('ap')"><span class="nic">◉</span> Plans</div>
+    <div class="ns">Analytics</div>
+    <div class="ni" id="an-ar" onclick="aP('ar')"><span class="nic">◎</span> Referrals</div>
+    <div class="ns">Community</div>
+    <div class="ni" id="an-ach" onclick="aP('ach')"><span class="nic">💬</span> Community Chat</div>
+    <div class="ni" id="an-aan" onclick="aP('aan')"><span class="nic">📢</span> Announcements</div>
+    <div class="ni" id="an-aset" onclick="aP('aset')"><span class="nic">✦</span> Settings</div>
+    <div class="sbottom">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:9px;">
+        <div class="ua" style="background:var(--red);">AD</div>
+        <div class="uinfo"><strong>Admin</strong><span id="adminIdDisp">ADMIN-001</span></div>
+      </div>
+      <button class="logoutbtn" onclick="doLogout()">← Sign Out</button>
+    </div>
+  </div>
+  <div class="main" id="aMain">
+
+    <!-- ADMIN DASHBOARD -->
+    <div class="page active" id="ap-ad">
+      <div class="pt">Admin Dashboard</div>
+      <div class="ps">Platform overview</div>
+      <div class="sg g4" id="adminStats"></div>
+      <div class="tabrow">
+        <button class="tabbtn active" onclick="switchAChart('weekly',this)">Weekly</button>
+        <button class="tabbtn" onclick="switchAChart('monthly',this)">Monthly</button>
+        <button class="tabbtn" onclick="switchAChart('yearly',this)">Yearly</button>
+      </div>
+      <div class="card" style="margin-bottom:1.2rem;">
+        <div class="ctitle">Profit Overview</div>
+        <div class="cw" style="height:190px;"><canvas id="adminProfC"></canvas></div>
+      </div>
+      <div class="s2">
+        <div class="card">
+          <div class="ctitle">Top Workers by Profit</div>
+          <div id="topWorkersList"></div>
+        </div>
+        <div class="card">
+          <div class="ctitle">Plan Distribution</div>
+          <div id="planDist"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WORKERS -->
+    <div class="page" id="ap-aw">
+      <div class="pt">Worker Management</div>
+      <div class="ps">Add, edit and manage all workers</div>
+      <div class="ar">
+        <button class="btn p" onclick="om('mAddWorker')">+ Add Worker</button>
+        <button class="btn" onclick="exportWorkers()">↓ Export</button>
+      </div>
+      <div class="sw"><span class="si">⌕</span><input class="sinp" type="text" placeholder="Search by name or ID…" oninput="filterTable(this.value,'workerTbl')"/></div>
+      <div class="card tw">
+        <table id="workerTbl"><thead><tr><th>Worker</th><th>ID</th><th>Plan</th><th>Balance</th><th>Profit</th><th>Status</th><th>Active</th><th>Actions</th></tr></thead>
+        <tbody id="workerTblBody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- TRANSACTIONS -->
+    <div class="page" id="ap-at">
+      <div class="pt">All Transactions</div>
+      <div class="ps">Complete platform transaction history</div>
+      <div class="sg g3" style="margin-bottom:1.2rem;" id="txSummary"></div>
+      <div class="sw"><span class="si">⌕</span><input class="sinp" type="text" placeholder="Search transactions…" oninput="filterTable(this.value,'allTxTbl')"/></div>
+      <div class="card tw">
+        <table id="allTxTbl"><thead><tr><th>Worker</th><th>Type</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody id="allTxBody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- PLANS -->
+    <div class="page" id="ap-ap">
+      <div class="pt">Plan Management</div>
+      <div class="ps">Configure investment plans</div>
+      <div class="card tw" style="margin-bottom:1.2rem;">
+        <table><thead><tr><th>Plan</th><th>Deposit (PKR)</th><th>Monthly %</th><th>Workers</th><th>Action</th></tr></thead>
+        <tbody id="plansAdminBody"></tbody></table>
+      </div>
+      <div class="card">
+        <div class="ctitle">Add New Plan</div>
+        <div class="frow">
+          <div class="fg"><label class="fl">Plan Name</label><input class="fi" type="text" id="npName" placeholder="Plan E"/></div>
+          <div class="fg"><label class="fl">Deposit (PKR)</label><input class="fi" type="number" id="npDep" placeholder="50000"/></div>
+        </div>
+        <div class="frow">
+          <div class="fg"><label class="fl">Monthly Return %</label><input class="fi" type="number" id="npRate" placeholder="25"/></div>
+          <div class="fg"></div>
+        </div>
+        <button class="btn p" onclick="addPlan()">Create Plan +</button>
+      </div>
+    </div>
+
+    <!-- REFERRALS -->
+    <div class="page" id="ap-ar">
+      <div class="pt">Referral Analytics</div>
+      <div class="ps">Track referral network</div>
+      <div class="sg g3">
+        <div class="sc"><div class="slbl">Total Referred</div><div class="sv gold" id="arTotal">0</div></div>
+        <div class="sc"><div class="slbl">This Week</div><div class="sv green">14</div></div>
+        <div class="sc"><div class="slbl">Bonus Paid</div><div class="sv" id="arBonus">₨0</div></div>
+      </div>
+      <div class="card" style="margin-top:1rem;">
+        <div class="ctitle">Top Referrers</div>
+        <div id="topRefList"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="ap-aset">
+      <div class="pt">Platform Settings</div>
+      <div class="ps">Manage admin credentials and platform config</div>
+      <div class="s2">
+        <div class="card">
+          <div class="ctitle">Change Admin Password</div>
+          <div class="fg"><label class="fl">Current Password</label><input class="fi" type="password" id="setOld" placeholder="••••••••"/></div>
+          <div class="fg"><label class="fl">New Password</label><input class="fi" type="password" id="setNew" placeholder="New password"/></div>
+          <button class="btn p" onclick="changeAdminPass()">Update Password</button>
+        </div>
+        <div class="card">
+          <div class="ctitle">Platform Info</div>
+          <div class="rrow"><span style="font-size:13px;color:var(--text-muted);">Admin ID</span><strong>ADMIN-001</strong></div>
+          <div class="rrow"><span style="font-size:13px;color:var(--text-muted);">Total Workers</span><strong id="setTotalW">0</strong></div>
+          <div class="rrow"><span style="font-size:13px;color:var(--text-muted);">Active Workers</span><strong id="setActiveW">0</strong></div>
+          <div class="rrow"><span style="font-size:13px;color:var(--text-muted);">Version</span><strong>GoldLeaf v2.0</strong></div>
+          <button class="btn d full" style="margin-top:12px;" onclick="resetAll()">⚠ Reset All Data</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN COMMUNITY CHAT -->
+    <div class="page" id="ap-ach">
+      <div class="pt">Community Chat</div>
+      <div class="ps">All workers community 💬</div>
+      <div class="chat-wrap">
+        <div class="chat-members" id="aChatMembers"></div>
+        <div class="chat-box" id="aChatBox"></div>
+        <div class="chat-input-row">
+          <input class="chat-inp" id="aChatInp" type="text" placeholder="Type a message as Admin…" onkeydown="if(event.key==='Enter')sendAdminChat()"/>
+          <button class="btn p" onclick="sendAdminChat()">Send ➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN ANNOUNCEMENTS -->
+    <div class="page" id="ap-aan">
+      <div class="pt">Announcements</div>
+      <div class="ps">Broadcast to all workers 📢</div>
+      <div class="card" style="margin-bottom:1.2rem;">
+        <div class="ctitle">New Announcement</div>
+        <div class="fg"><label class="fl">Title</label><input class="fi" type="text" id="annTitle" placeholder="e.g. New Plan Launch!"/></div>
+        <div class="fg"><label class="fl">Message</label><textarea class="fi" id="annMsg" rows="3" placeholder="Write your announcement…" style="resize:vertical;"></textarea></div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:4px;">
+          <select class="fsel" id="annType" style="width:auto;flex:0 0 auto;">
+            <option value="info">ℹ️ Info</option>
+            <option value="success">✅ Good News</option>
+            <option value="warn">⚠️ Warning</option>
+          </select>
+          <button class="btn p" onclick="postAnnouncement()">📢 Broadcast</button>
+        </div>
+      </div>
+      <div class="pt" style="font-size:15px;margin-bottom:.5rem;">Past Announcements</div>
+      <div class="ann-list" id="aAnnList"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════
+   DATA LAYER — localStorage
+════════════════════════════════ */
+const DB={
+  save(key,val){localStorage.setItem('gl_'+key,JSON.stringify(val));},
+  load(key,def){try{const v=localStorage.getItem('gl_'+key);return v?JSON.parse(v):def;}catch{return def;}},
+};
+
+function initData(){
+  if(!DB.load('init',false)){
+    DB.save('admin',{id:'ADMIN-001',pass:'admin123'});
+    DB.save('workers',[
+      {name:'Amir Khan',id:'WRK-0042',pass:'pass1234',plan:'Plan B',bal:47500,profit:12840,phone:'0312-3456789',status:'active',refs:[],tx:[
+        {type:'Deposit',amt:5000,method:'JazzCash',date:'Apr 24, 2025',status:'Completed'},
+        {type:'Profit',amt:840,method:'System',date:'Apr 23, 2025',status:'Paid'},
+        {type:'Withdraw',amt:-1200,method:'EasyPaisa',date:'Apr 20, 2025',status:'Completed'},
+      ]},
+      {name:'Sara Noor',id:'WRK-0091',pass:'pass1234',plan:'Plan C',bal:72000,profit:15000,phone:'0321-7654321',status:'active',refs:['WRK-0042'],tx:[
+        {type:'Deposit',amt:10000,method:'Bank',date:'Apr 22, 2025',status:'Completed'},
+        {type:'Profit',amt:1500,method:'System',date:'Apr 21, 2025',status:'Paid'},
+      ]},
+      {name:'Bilal Ahmed',id:'WRK-0103',pass:'pass1234',plan:'Plan A',bal:1620,profit:120,phone:'0333-1122334',status:'active',refs:[],tx:[
+        {type:'Deposit',amt:1500,method:'JazzCash',date:'Apr 20, 2025',status:'Completed'},
+      ]},
+      {name:'Zara Malik',id:'WRK-0118',pass:'pass5678',plan:'Plan D',bal:180000,profit:42000,phone:'0300-9988776',status:'active',refs:['WRK-0042','WRK-0091'],tx:[
+        {type:'Deposit',amt:25000,method:'Bank',date:'Apr 18, 2025',status:'Completed'},
+        {type:'Profit',amt:4200,method:'System',date:'Apr 17, 2025',status:'Paid'},
+        {type:'Withdraw',amt:-5000,method:'JazzCash',date:'Apr 15, 2025',status:'Completed'},
+      ]},
+    ]);
+    DB.save('plans',[
+      {name:'Plan A',deposit:1500,rate:8},
+      {name:'Plan B',deposit:5000,rate:12},
+      {name:'Plan C',deposit:10000,rate:15},
+      {name:'Plan D',deposit:25000,rate:20},
+    ]);
+    DB.save('init',true);
+  }
+}
+
+function getWorkers(){return DB.load('workers',[]);}
+function saveWorkers(w){DB.save('workers',w);}
+function getPlans(){return DB.load('plans',[]);}
+function getAdmin(){return DB.load('admin',{id:'ADMIN-001',pass:'admin123'});}
+
+/* ════════════════════════════════
+   STATE
+════════════════════════════════ */
+let currentUser=null,currentRole=null,charts={},editIdx=-1,currentViewIdx=-1,adminChartMode='weekly';
+const tasks=[
+  {text:'Check today\'s market rates',pts:50,done:false},
+  {text:'Verify account details',pts:30,done:false},
+  {text:'Review daily summary',pts:40,done:true},
+  {text:'Share referral link',pts:80,done:true},
+  {text:'Submit weekly report',pts:100,done:false},
+  {text:'Complete profile update',pts:60,done:true},
+];
+
+/* ════════════════════════════════
+   UTILS
+════════════════════════════════ */
+function toast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.style.borderColor=type==='err'?'rgba(224,85,85,.4)':type==='ok'?'rgba(76,175,110,.4)':'var(--border-h)';
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.classList.remove('show'),2600);
+}
+function om(id){document.getElementById(id).classList.add('open');}
+function cm(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.mo').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});});
+function initials(n){return n.split(' ').map(x=>x[0]||'').join('').toUpperCase().slice(0,2)||'?';}
+function fmt(n){return Number(n).toLocaleString();}
+function filterTable(q,tid){
+  document.querySelectorAll('#'+tid+' tbody tr').forEach(r=>{
+    r.style.display=r.textContent.toLowerCase().includes(q.toLowerCase())?'':'none';
+  });
+}
+function destroyCharts(){Object.values(charts).forEach(c=>{try{c.destroy();}catch(e){}});charts={};}
+const cDefs={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},animation:{duration:700}};
+
+/* ════════════════════════════════
+   LOGIN / LOGOUT
+════════════════════════════════ */
+function doLogin(){
+  const id=document.getElementById('lid').value.trim();
+  const pass=document.getElementById('lpass').value;
+  const err=document.getElementById('lerr');
+  err.style.display='none';
+  if(!id||!pass){err.textContent='❌ Please enter ID and password';err.style.display='block';return;}
+
+  // Admin check
+  const admin=getAdmin();
+  if(id===admin.id && pass===admin.pass){
+    currentUser={id};currentRole='admin';
+    document.getElementById('adminIdDisp').textContent=id;
+    document.getElementById('ls').classList.remove('active');
+    document.getElementById('as').classList.add('active');
+    renderAdminDash();
+    aP('ad');
+    return;
+  }
+
+  // Worker check
+  const workers=getWorkers();
+  const w=workers.find(x=>x.id===id && x.pass===pass);
+  if(!w){err.textContent='❌ Invalid ID or Password';err.style.display='block';return;}
+  if(w.status==='inactive'){err.textContent='❌ Your account is deactivated. Contact admin.';err.style.display='block';return;}
+
+  currentUser=w;currentRole='worker';
+  document.getElementById('ls').classList.remove('active');
+  document.getElementById('ws').classList.add('active');
+  loadWorkerUI(w);
+  wP('ov');
+}
+
+function doLogout(){
+  destroyCharts();
+  currentUser=null;currentRole=null;
+  document.getElementById('ws').classList.remove('active');
+  document.getElementById('as').classList.remove('active');
+  document.getElementById('ls').classList.add('active');
+  document.getElementById('lid').value='';
+  document.getElementById('lpass').value='';
+  document.getElementById('lerr').style.display='none';
+}
+
+/* ════════════════════════════════
+   WORKER UI
+════════════════════════════════ */
+function loadWorkerUI(w){
+  document.getElementById('wName').textContent=w.name;
+  document.getElementById('wIdDisp').textContent=w.id;
+  document.getElementById('wAvatar').textContent=initials(w.name);
+  document.getElementById('bName').textContent=w.name;
+  const plan=getPlans().find(p=>p.name===w.plan)||{name:'—',rate:0};
+  document.getElementById('bPlan').textContent=w.plan+' • '+plan.rate+'% monthly';
+  document.getElementById('bReturn').textContent='+'+plan.rate+'%';
+  document.getElementById('wBalCard').textContent='₨'+fmt(w.bal);
+  document.getElementById('wProfCard').textContent='₨'+fmt(w.profit);
+  document.getElementById('wPlanCard').textContent=w.plan;
+  document.getElementById('wPlanRate').textContent='₨'+fmt(plan.deposit)+' • '+plan.rate+'% monthly';
+  document.getElementById('wBalDelta').textContent='Balance updated';
+
+  // Referral
+  document.getElementById('refLink').textContent='goldleaf.app/ref/'+w.id.replace('WRK-','');
+  const rfCount=w.refs?w.refs.length:0;
+  document.getElementById('rfCount').textContent=rfCount;
+  document.getElementById('rfBonus').textContent='₨'+fmt(rfCount*300);
+  renderRefList(w);
+
+  // Profile
+  document.getElementById('pfAvatar').textContent=initials(w.name);
+  document.getElementById('pfName').textContent=w.name;
+  document.getElementById('pfId').textContent=w.id;
+  document.getElementById('pfPhone').value=w.phone||'';
+  document.getElementById('pfPlan').textContent=w.plan;
+  document.getElementById('pfBal').textContent='₨'+fmt(w.bal);
+  document.getElementById('pfProfit').textContent='₨'+fmt(w.profit);
+
+  // Growth
+  document.getElementById('grProfit').textContent='₨'+fmt(w.profit);
+  const roi=w.plan==='Plan D'?84:w.plan==='Plan C'?72:w.plan==='Plan B'?56:38;
+  document.getElementById('grROI').textContent=roi+'%';
+  document.getElementById('grTier').textContent=w.plan==='Plan D'?'Diamond ♦':w.plan==='Plan C'?'Gold ★':w.plan==='Plan B'?'Silver ◈':'Bronze ◇';
+
+  // Tasks
+  renderTasks();
+
+  // Plans
+  renderPlanCards(w.plan);
+
+  // Transactions
+  renderMyTx(w);
+
+  // Overview recent tx
+  renderOvTx(w);
+
+  // Task badge
+  const pending=tasks.filter(t=>!t.done).length;
+  document.getElementById('taskBadge').textContent=pending;
+  document.getElementById('taskBadge').style.display=pending>0?'':'none';
+
+  // Withdraw hint
+  document.getElementById('wthBalHint').textContent='Available: ₨'+fmt(w.bal);
+
+  // wth modal
+  document.getElementById('wthDisp').textContent='₨ 0';
+  document.getElementById('depDisp').textContent='₨ 0';
+}
+
+function wP(page){
+  document.querySelectorAll('#wMain .page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('#ws .ni').forEach(n=>n.classList.remove('active'));
+  const pg=document.getElementById('wp-'+page);
+  if(pg)pg.classList.add('active');
+  const ni=document.getElementById('wn-'+page);
+  if(ni)ni.classList.add('active');
+  destroyCharts();
+  setTimeout(()=>buildWorkerCharts(page),80);
+  if(page==='ch'){renderChatMembers('wChatMembers');renderChatBox('wChatBox',false);}
+  if(page==='an'){renderAnnList('wAnnList');}
+  if(page==='rf'&&currentUser){
+    // Reload latest worker data for referral page
+    const fresh=getWorkers().find(w=>w.id===currentUser.id);
+    if(fresh){
+      currentUser=fresh;
+      const rfCount=fresh.refs?fresh.refs.length:0;
+      document.getElementById('rfCount').textContent=rfCount;
+      document.getElementById('rfBonus').textContent='₨'+fmt(rfCount*300);
+      renderRefList(fresh);
+    }
+  }
+}
+
+function buildWorkerCharts(page){
+  if(page==='ov'){
+    const c=document.getElementById('tickerC');
+    if(c&&!charts.ticker){
+      const d=Array.from({length:30},(_,i)=>+(30000+Math.sin(i/3.5)*3000+i*500+Math.random()*400).toFixed(0));
+      charts.ticker=new Chart(c,{type:'line',data:{labels:d.map((_,i)=>i+1),datasets:[{data:d,borderColor:'#C9A84C',backgroundColor:'rgba(201,168,76,.07)',tension:0.45,pointRadius:0,fill:true,borderWidth:2}]},options:{...cDefs,scales:{x:{display:false},y:{display:false}}}});
+    }
+  }
+  if(page==='gr'){
+    const gc=document.getElementById('growthC');
+    if(gc&&!charts.growth){
+      charts.growth=new Chart(gc,{type:'bar',data:{labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],datasets:[{data:[1800,2400,2100,3200,2900,4100,3700,5000,4400,5800,5200,currentUser?currentUser.profit:9000],backgroundColor:'rgba(201,168,76,.65)',borderRadius:5,borderSkipped:false}]},options:{...cDefs,scales:{x:{ticks:{color:'#8A7F68',font:{size:10}},grid:{display:false}},y:{ticks:{color:'#8A7F68',font:{size:10},callback:v=>'₨'+(v/1000).toFixed(1)+'k'},grid:{color:'rgba(201,168,76,.05)'}}}}});
+    }
+    const pc=document.getElementById('pieC');
+    if(pc&&!charts.pie){
+      const dep=currentUser?currentUser.bal:5000;
+      const prof=currentUser?currentUser.profit:1000;
+      const ref=currentUser?(currentUser.refs||[]).length*300:0;
+      charts.pie=new Chart(pc,{type:'doughnut',data:{labels:['Deposit','Profit','Referral'],datasets:[{data:[dep,prof,ref||1],backgroundColor:['#C9A84C','#4CAF6E','#5B9BD5'],borderColor:'#13100A',borderWidth:3}]},options:{...cDefs,cutout:'70%'}});
+    }
+  }
+}
+
+function renderTasks(){
+  const done=tasks.filter(t=>t.done).length;
+  const pct=Math.round(done/tasks.length*100);
+  ['ovTaskProg','tkDone'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=done+'/'+tasks.length;});
+  ['ovProg','tkProgBar'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.width=pct+'%';});
+  const tk=document.getElementById('tkProg');if(tk)tk.textContent=done+'/'+tasks.length+' done';
+  const pts=tasks.filter(t=>t.done).reduce((a,t)=>a+t.pts,0);
+  const tp=document.getElementById('tkPts');if(tp)tp.textContent=pts;
+
+  const ovt=document.getElementById('ovTasks');
+  if(ovt)ovt.innerHTML=tasks.slice(0,4).map((t,i)=>`
+    <div class="titem"><div class="tck ${t.done?'done':''}" onclick="toggleTask(${i})">${t.done?'✓':''}</div>
+    <span class="ttxt ${t.done?'done':''}">${t.text}</span><span class="tpts">+${t.pts}</span></div>`).join('');
+
+  const flt=document.getElementById('tkList');
+  if(flt)flt.innerHTML=tasks.map((t,i)=>`
+    <div class="titem"><div class="tck ${t.done?'done':''}" onclick="toggleTask(${i})">${t.done?'✓':''}</div>
+    <span class="ttxt ${t.done?'done':''}">${t.text}</span><span class="tpts">+${t.pts}pts</span></div>`).join('');
+
+  const badge=document.getElementById('taskBadge');
+  const pending=tasks.filter(t=>!t.done).length;
+  if(badge){badge.textContent=pending;badge.style.display=pending>0?'':'none';}
+}
+
+function toggleTask(i){
+  const wasDone=tasks[i].done;
+  tasks[i].done=!tasks[i].done;
+  // Add/remove points from worker profit
+  if(currentUser){
+    const workers=getWorkers();
+    const idx=workers.findIndex(w=>w.id===currentUser.id);
+    if(idx>-1){
+      if(!wasDone){
+        // Task completed — add points as profit
+        workers[idx].profit=(workers[idx].profit||0)+tasks[i].pts;
+        workers[idx].tx=workers[idx].tx||[];
+        workers[idx].tx.push({type:'Task Reward',amt:tasks[i].pts,method:'System',date:new Date().toLocaleDateString('en-PK',{month:'short',day:'numeric',year:'numeric'}),status:'Paid'});
+        currentUser.profit=workers[idx].profit;
+      } else {
+        // Task unchecked — remove points
+        workers[idx].profit=Math.max(0,(workers[idx].profit||0)-tasks[i].pts);
+        currentUser.profit=workers[idx].profit;
+      }
+      saveWorkers(workers);
+      // Update dashboard cards live
+      document.getElementById('wProfCard').textContent='₨'+fmt(currentUser.profit);
+      if(document.getElementById('pfProfit'))document.getElementById('pfProfit').textContent='₨'+fmt(currentUser.profit);
+    }
+  }
+  renderTasks();
+  toast(tasks[i].done?'✓ +'+tasks[i].pts+' points earned!':'Task unchecked',tasks[i].done?'ok':'');
+}
+
+function renderPlanCards(activePlan){
+  const plans=getPlans();
+  const grid=document.getElementById('plGrid');
+  if(!grid)return;
+  grid.innerHTML=plans.map(p=>`
+    <div class="plancard ${p.name===activePlan?'feat':''}">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;">
+        <div class="pcname">${p.name}</div>
+        ${p.name===activePlan?'<span class="pctag">Active ✓</span>':''}
+      </div>
+      <div class="pcdep">Minimum deposit: ₨${fmt(p.deposit)}</div>
+      <div class="pcrate">${p.rate}%</div>
+      <div class="pcsub">Monthly return</div>
+      <div class="pcbox">Monthly earn: <strong style="color:var(--gold)">₨${fmt(Math.round(p.deposit*p.rate/100))}</strong> · Yearly: <strong style="color:var(--gold)">₨${fmt(Math.round(p.deposit*p.rate/100*12))}</strong></div>
+      <button class="btn ${p.name===activePlan?'p':''} full" onclick="selectPlan('${p.name}','${p.deposit}','${p.rate}')">
+        ${p.name===activePlan?'Current Plan ✓':'Select '+p.name+' →'}
+      </button>
+    </div>`).join('');
+}
+
+function selectPlan(name,dep,rate){
+  toast('Plan '+name+' selected! Deposit ₨'+fmt(dep)+' to activate.','ok');
+}
+
+function renderMyTx(w){
+  const body=document.getElementById('myTxBody');
+  if(!body)return;
+  const txs=w.tx||[];
+  if(!txs.length){body.innerHTML='<tr><td colspan="5" class="empty">No transactions yet</td></tr>';return;}
+  body.innerHTML=[...txs].reverse().map(t=>`
+    <tr><td>${t.type}</td>
+    <td style="color:${t.amt>0?'var(--green)':'var(--red)'};">${t.amt>0?'+':''}₨${fmt(Math.abs(t.amt))}</td>
+    <td>${t.method}</td><td style="color:var(--text-muted)">${t.date}</td>
+    <td><span class="badge ${t.status==='Completed'||t.status==='Paid'?'g':'gold'}">${t.status}</span></td></tr>`).join('');
+}
+
+function renderOvTx(w){
+  const d=document.getElementById('ovTx');
+  if(!d)return;
+  const txs=(w.tx||[]).slice(-4).reverse();
+  if(!txs.length){d.innerHTML='<div class="empty">No transactions</div>';return;}
+  d.innerHTML=txs.map(t=>`
+    <div class="rrow">
+      <span style="font-size:13px;">${t.type}</span>
+      <div style="text-align:right;">
+        <div style="font-size:13px;color:${t.amt>0?'var(--green)':'var(--red)'};">${t.amt>0?'+':''}₨${fmt(Math.abs(t.amt))}</div>
+        <div style="font-size:10px;color:var(--text-muted);">${t.date}</div>
+      </div>
+    </div>`).join('');
+}
+
+function renderRefList(w){
+  const el=document.getElementById('rfList');
+  if(!el)return;
+  const refs=w.refs||[];
+  if(!refs.length){el.innerHTML='<div class="empty">No referrals yet — share your link!</div>';return;}
+  const workers=getWorkers();
+  el.innerHTML=refs.map(rid=>{
+    const rw=workers.find(x=>x.id===rid);
+    return rw?`<div class="rrow">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="rrank">${initials(rw.name)}</div>
+        <div><div style="font-size:13px;">${rw.name}</div><div style="font-size:11px;color:var(--text-muted);">${rw.id}</div></div>
+      </div>
+      <div style="text-align:right;"><span class="badge g">Active</span><div style="font-size:12px;color:var(--gold);margin-top:3px;">+₨300</div></div>
+    </div>`:'';
+  }).join('');
+}
+
+function copyRef(){
+  const code=document.getElementById('refLink').textContent;
+  navigator.clipboard?.writeText('https://'+code).catch(()=>{});
+  toast('Referral link copied! 📋','ok');
+}
+
+function openWithdraw(){
+  if(currentUser)document.getElementById('wthBalHint').textContent='Available: ₨'+fmt(currentUser.bal);
+  document.getElementById('wthAmt').value='';
+  document.getElementById('wthDisp').textContent='₨ 0';
+  om('mWithdraw');
+}
+
+function confirmDeposit(){
+  const v=parseInt(document.getElementById('depAmt').value)||0;
+  if(v<1500){toast('Minimum deposit is ₨1,500','err');return;}
+  // Update worker balance in data
+  const workers=getWorkers();
+  const idx=workers.findIndex(x=>x.id===currentUser.id);
+  if(idx>=0){
+    workers[idx].bal+=v;
+    workers[idx].tx=workers[idx].tx||[];
+    workers[idx].tx.push({type:'Deposit',amt:v,method:document.querySelector('#mDeposit .fsel').value,date:new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}),status:'Completed'});
+    saveWorkers(workers);
+    currentUser=workers[idx];
+    loadWorkerUI(currentUser);
+  }
+  cm('mDeposit');
+  toast('Deposit of ₨'+fmt(v)+' submitted!','ok');
+  document.getElementById('depAmt').value='';
+  document.getElementById('depDisp').textContent='₨ 0';
+}
+
+function confirmWithdraw(){
+  const v=parseInt(document.getElementById('wthAmt').value)||0;
+  if(v<100){toast('Enter a valid amount','err');return;}
+  if(currentUser&&v>currentUser.bal){toast('Insufficient balance','err');return;}
+  const workers=getWorkers();
+  const idx=workers.findIndex(x=>x.id===currentUser.id);
+  if(idx>=0){
+    workers[idx].bal-=v;
+    workers[idx].tx=workers[idx].tx||[];
+    workers[idx].tx.push({type:'Withdraw',amt:-v,method:'JazzCash',date:new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}),status:'Completed'});
+    saveWorkers(workers);
+    currentUser=workers[idx];
+    loadWorkerUI(currentUser);
+  }
+  cm('mWithdraw');
+  toast('Withdrawal of ₨'+fmt(v)+' initiated!','ok');
+}
+
+function saveProfile(){
+  const workers=getWorkers();
+  const idx=workers.findIndex(x=>x.id===currentUser.id);
+  if(idx>=0){
+    workers[idx].phone=document.getElementById('pfPhone').value;
+    saveWorkers(workers);
+    currentUser=workers[idx];
+  }
+  toast('Profile saved!','ok');
+}
+
+function changePass(){
+  const np=document.getElementById('pfNewPass').value;
+  if(!np||np.length<6){toast('Password must be 6+ characters','err');return;}
+  const workers=getWorkers();
+  const idx=workers.findIndex(x=>x.id===currentUser.id);
+  if(idx>=0){workers[idx].pass=np;saveWorkers(workers);currentUser=workers[idx];}
+  document.getElementById('pfNewPass').value='';
+  toast('Password updated!','ok');
+}
+
+/* ════════════════════════════════
+   ADMIN UI
+════════════════════════════════ */
+function aP(page){
+  document.querySelectorAll('#aMain .page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('#as .ni').forEach(n=>n.classList.remove('active'));
+  const pg=document.getElementById('ap-'+page);
+  if(pg)pg.classList.add('active');
+  const ni=document.getElementById('an-'+page);
+  if(ni)ni.classList.add('active');
+  destroyCharts();
+  setTimeout(()=>{renderAdminPage(page);},80);
+  if(page==='ach'){renderChatMembers('aChatMembers');renderChatBox('aChatBox',true);}
+  if(page==='aan'){renderAnnList('aAnnList');}
+}
+
+function renderAdminDash(){renderAdminPage('ad');}
+
+function renderAdminPage(page){
+  const workers=getWorkers();
+  const plans=getPlans();
+  if(page==='ad'){
+    // Stats
+    const totalProfit=workers.reduce((a,w)=>a+w.profit,0);
+    const totalBal=workers.reduce((a,w)=>a+w.bal,0);
+    const activeW=workers.filter(w=>w.status==='active').length;
+    const statsEl=document.getElementById('adminStats');
+    if(statsEl)statsEl.innerHTML=[
+      {label:'Total Profit',val:'₨'+fmt(totalProfit),cls:'gold',delta:'Platform total'},
+      {label:'Total Workers',val:workers.length,cls:'',delta:activeW+' active'},
+      {label:'Total Balance',val:'₨'+fmt(totalBal),cls:'green',delta:'Under management'},
+      {label:'Active Plans',val:plans.length,cls:'',delta:'Tiers available'},
+    ].map(s=>`<div class="sc"><div class="slbl">${s.label}</div><div class="sv ${s.cls}" style="${!s.cls?'font-size:28px;':''}">${s.val}</div><div class="sdelta up">${s.delta}</div></div>`).join('');
+
+    // Top workers
+    const twEl=document.getElementById('topWorkersList');
+    if(twEl){
+      const sorted=[...workers].sort((a,b)=>b.profit-a.profit).slice(0,5);
+      twEl.innerHTML=sorted.length?sorted.map(w=>`
+        <div class="rrow">
+          <div style="display:flex;align-items:center;gap:9px;">
+            <div class="rrank">${initials(w.name)}</div>
+            <div><div style="font-size:13px;">${w.name}</div><div style="font-size:11px;color:var(--text-muted);">${w.id}</div></div>
+          </div>
+          <span style="font-size:13px;color:var(--gold);">₨${fmt(w.profit)}</span>
+        </div>`).join(''):'<div class="empty">No workers yet</div>';
+    }
+
+    // Plan dist
+    const pdEl=document.getElementById('planDist');
+    if(pdEl){
+      pdEl.innerHTML=plans.map(p=>{
+        const count=workers.filter(w=>w.plan===p.name).length;
+        const pct=workers.length?Math.round(count/workers.length*100):0;
+        return `<div style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+            <span style="color:var(--text-muted);">${p.name}</span><span>${count} workers</span>
+          </div>
+          <div class="pw"><div class="pf" style="width:${pct}%;"></div></div>
+        </div>`;
+      }).join('');
+    }
+
+    // Admin profit chart
+    buildAdminChart();
+
+    // Settings
+    const stw=document.getElementById('setTotalW');if(stw)stw.textContent=workers.length;
+    const saw=document.getElementById('setActiveW');if(saw)saw.textContent=activeW;
+  }
+
+  if(page==='aw') renderWorkerTable();
+  if(page==='at') renderAllTx();
+  if(page==='ap') renderPlansAdmin();
+  if(page==='ar') renderReferralAdmin();
+  if(page==='aset'){
+    const stw=document.getElementById('setTotalW');if(stw)stw.textContent=workers.length;
+    const saw=document.getElementById('setActiveW');if(saw)saw.textContent=workers.filter(w=>w.status==='active').length;
+  }
+}
+
+function buildAdminChart(){
+  const c=document.getElementById('adminProfC');
+  if(!c||charts.adminProf)return;
+  const weekly={labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],data:[12400,18600,15200,22100,19800,28400,24600]};
+  const monthly={labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],data:[85000,92000,78000,110000,105000,130000,118000,145000,132000,168000,155000,190000]};
+  const yearly={labels:['2021','2022','2023','2024','2025'],data:[280000,420000,580000,780000,1100000]};
+  const cfg=adminChartMode==='monthly'?monthly:adminChartMode==='yearly'?yearly:weekly;
+  charts.adminProf=new Chart(c,{type:'line',data:{labels:cfg.labels,datasets:[{data:cfg.data,borderColor:'#C9A84C',backgroundColor:'rgba(201,168,76,.08)',tension:.4,fill:true,borderWidth:2,pointBackgroundColor:'#C9A84C',pointRadius:3}]},options:{...cDefs,scales:{x:{ticks:{color:'#8A7F68',font:{size:10}},grid:{display:false}},y:{ticks:{color:'#8A7F68',font:{size:10},callback:v=>v>=1000?'₨'+(v/1000).toFixed(0)+'k':'₨'+v},grid:{color:'rgba(201,168,76,.04)'}}}}});
+}
+
+function switchAChart(mode,btn){
+  adminChartMode=mode;
+  document.querySelectorAll('#ap-ad .tabbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(charts.adminProf){charts.adminProf.destroy();delete charts.adminProf;}
+  buildAdminChart();
+}
+
+function renderWorkerTable(){
+  const workers=getWorkers();
+  const body=document.getElementById('workerTblBody');
+  if(!body)return;
+  if(!workers.length){body.innerHTML='<tr><td colspan="8" class="empty">No workers added yet</td></tr>';return;}
+  body.innerHTML=workers.map((w,i)=>`
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:8px;">
+        <div class="ua" style="width:28px;height:28px;font-size:10px;">${initials(w.name)}</div>
+        <strong>${w.name}</strong>
+      </div></td>
+      <td style="color:var(--text-muted);font-size:11px;">${w.id}</td>
+      <td><span class="badge ${w.plan==='Plan D'?'b':w.plan==='Plan C'?'g':w.plan==='Plan B'?'gold':''}">${w.plan}</span></td>
+      <td style="color:var(--gold);">₨${fmt(w.bal)}</td>
+      <td style="color:var(--green);">₨${fmt(w.profit)}</td>
+      <td><span class="badge ${w.status==='active'?'g':'r'}">${w.status}</span></td>
+      <td>
+        <label class="toggle">
+          <input type="checkbox" ${w.status==='active'?'checked':''} onchange="toggleWorkerStatus(${i},this.checked)"/>
+          <span class="tslider"></span>
+        </label>
+      </td>
+      <td style="display:flex;gap:5px;">
+        <button class="btn sm" onclick="viewWorker(${i})">View</button>
+        <button class="btn sm" onclick="openEdit(${i})">Edit</button>
+      </td>
+    </tr>`).join('');
+}
+
+function toggleWorkerStatus(i,checked){
+  const workers=getWorkers();
+  if(!workers[i])return;
+  workers[i].status=checked?'active':'inactive';
+  saveWorkers(workers);
+  toast(workers[i].name+' is now '+(checked?'active':'inactive'),checked?'ok':'err');
+  renderWorkerTable();
+}
+
+function viewWorker(i){
+  currentViewIdx=i;
+  const workers=getWorkers();
+  const w=workers[i];
+  document.getElementById('vwTitle').textContent=w.name;
+  document.getElementById('vwId').textContent=w.id+' · '+w.plan;
+  document.getElementById('vwStats').innerHTML=[
+    {l:'Balance',v:'₨'+fmt(w.bal),c:'gold'},
+    {l:'Profit',v:'₨'+fmt(w.profit),c:'green'},
+    {l:'Plan',v:w.plan,c:''},
+    {l:'Referrals',v:(w.refs||[]).length,c:''},
+  ].map(s=>`<div class="sc"><div class="slbl">${s.l}</div><div class="sv ${s.c}" style="font-size:18px;">${s.v}</div></div>`).join('');
+  const txEl=document.getElementById('vwTx');
+  const txs=w.tx||[];
+  txEl.innerHTML=txs.length?[...txs].reverse().slice(0,5).map(t=>`
+    <div class="rrow">
+      <span style="font-size:13px;">${t.type}</span>
+      <div style="text-align:right;"><div style="font-size:13px;color:${t.amt>0?'var(--green)':'var(--red)'};">${t.amt>0?'+':''}₨${fmt(Math.abs(t.amt))}</div>
+      <div style="font-size:10px;color:var(--text-muted);">${t.date}</div></div>
+    </div>`).join(''):'<div class="empty">No transactions</div>';
+  om('mViewWorker');
+}
+
+function openEdit(i){
+  editIdx=i;
+  const workers=getWorkers();
+  const w=workers[i];
+  document.getElementById('ewSub').textContent=w.id+' — '+w.name;
+  document.getElementById('ewName').value=w.name;
+  document.getElementById('ewPass').value='';
+  document.getElementById('ewBal').value=w.bal;
+  document.getElementById('ewProfit').value=w.profit;
+  document.getElementById('ewStatus').value=w.status;
+  // set plan select
+  const plans=getPlans();
+  const ps=document.getElementById('ewPlan');
+  ps.innerHTML=plans.map(p=>`<option ${p.name===w.plan?'selected':''}>${p.name}</option>`).join('');
+  om('mEditWorker');
+}
+
+function saveWorker(){
+  if(editIdx<0)return;
+  const workers=getWorkers();
+  const np=document.getElementById('ewPass').value;
+  workers[editIdx].name=document.getElementById('ewName').value;
+  if(np)workers[editIdx].pass=np;
+  workers[editIdx].bal=parseInt(document.getElementById('ewBal').value)||0;
+  workers[editIdx].profit=parseInt(document.getElementById('ewProfit').value)||0;
+  workers[editIdx].plan=document.getElementById('ewPlan').value;
+  workers[editIdx].status=document.getElementById('ewStatus').value;
+  saveWorkers(workers);
+  cm('mEditWorker');
+  renderWorkerTable();
+  toast('Worker updated!','ok');
+}
+
+function deleteWorker(){
+  if(editIdx<0)return;
+  const workers=getWorkers();
+  const n=workers[editIdx].name;
+  workers.splice(editIdx,1);
+  saveWorkers(workers);
+  cm('mEditWorker');
+  renderWorkerTable();
+  toast(n+' deleted.','err');
+  editIdx=-1;
+}
+
+function addWorker(){
+  const name=document.getElementById('wnName').value.trim();
+  const id=document.getElementById('wnId').value.trim();
+  const pass=document.getElementById('wnPass').value;
+  const plan=document.getElementById('wnPlan').value;
+  const bal=parseInt(document.getElementById('wnBal').value)||0;
+  const phone=document.getElementById('wnPhone').value;
+  const refId=document.getElementById('wnRef').value.trim();
+  if(!name){toast('Enter worker name','err');return;}
+  if(!id){toast('Enter worker ID','err');return;}
+  if(!pass||pass.length<4){toast('Password must be 4+ characters','err');return;}
+  const workers=getWorkers();
+  if(workers.find(w=>w.id===id)){toast('Worker ID already exists!','err');return;}
+
+  // Validate referrer if provided
+  let referrerIdx=-1;
+  if(refId){
+    referrerIdx=workers.findIndex(w=>w.id===refId);
+    if(referrerIdx===-1){toast('Referrer ID "'+refId+'" not found!','err');return;}
+  }
+
+  const dateStr=new Date().toLocaleDateString('en-PK',{month:'short',day:'numeric',year:'numeric'});
+
+  // Add new worker
+  workers.push({name,id,pass,plan,bal,profit:0,phone,status:'active',refs:[],referredBy:refId||null,tx:[]});
+
+  // Give ₨300 bonus to referrer
+  if(referrerIdx>-1){
+    workers[referrerIdx].refs=workers[referrerIdx].refs||[];
+    workers[referrerIdx].refs.push(id);
+    workers[referrerIdx].profit=(workers[referrerIdx].profit||0)+300;
+    workers[referrerIdx].tx=workers[referrerIdx].tx||[];
+    workers[referrerIdx].tx.push({
+      type:'Referral Bonus',
+      amt:300,
+      method:'System',
+      date:dateStr,
+      status:'Paid'
+    });
+    toast('Worker added! ₨300 referral bonus given to '+workers[referrerIdx].name+' 🎉','ok');
+  } else {
+    toast('Worker "'+name+'" added! ID: '+id,'ok');
+  }
+
+  saveWorkers(workers);
+
+  // Auto welcome in community chat
+  const chats=getChats();
+  const refMsg=refId?' (Referred by '+refId+')':'';
+  chats.push({senderId:'ADMIN-001',senderName:'Admin',text:`🎉 Welcome to GoldLeaf Community, ${name}! (${id}) has joined the team.${refMsg}`,time:nowStr()});
+  saveChats(chats);
+
+  cm('mAddWorker');
+  renderWorkerTable();
+  ['wnName','wnId','wnPass','wnBal','wnPhone','wnRef'].forEach(f=>{const e=document.getElementById(f);if(e)e.value='';});
+}
+
+function renderAllTx(){
+  const workers=getWorkers();
+  // Summary
+  let totalDep=0,totalWth=0;
+  workers.forEach(w=>(w.tx||[]).forEach(t=>{if(t.amt>0)totalDep+=t.amt;else totalWth+=Math.abs(t.amt);}));
+  const sumEl=document.getElementById('txSummary');
+  if(sumEl)sumEl.innerHTML=[
+    {l:'Total Deposits',v:'₨'+fmt(totalDep),c:'green'},
+    {l:'Total Withdrawals',v:'₨'+fmt(totalWth),c:'red'},
+    {l:'Net Balance',v:'₨'+fmt(totalDep-totalWth),c:'gold'},
+  ].map(s=>`<div class="sc"><div class="slbl">${s.l}</div><div class="sv ${s.c}">${s.v}</div></div>`).join('');
+
+  const body=document.getElementById('allTxBody');
+  if(!body)return;
+  const rows=[];
+  workers.forEach(w=>(w.tx||[]).forEach(t=>rows.push({...t,wname:w.name,wid:w.id})));
+  rows.reverse();
+  body.innerHTML=rows.length?rows.map(t=>`
+    <tr><td><div style="font-size:13px;">${t.wname}</div><div style="font-size:11px;color:var(--text-muted);">${t.wid}</div></td>
+    <td>${t.type}</td>
+    <td style="color:${t.amt>0?'var(--green)':'var(--red)'};">${t.amt>0?'+':''}₨${fmt(Math.abs(t.amt))}</td>
+    <td>${t.method}</td><td style="color:var(--text-muted)">${t.date}</td>
+    <td><span class="badge ${t.status==='Completed'||t.status==='Paid'?'g':'gold'}">${t.status}</span></td></tr>`).join('')
+    :'<tr><td colspan="6" class="empty">No transactions yet</td></tr>';
+}
+
+function renderPlansAdmin(){
+  const plans=getPlans();
+  const workers=getWorkers();
+  const body=document.getElementById('plansAdminBody');
+  if(!body)return;
+  body.innerHTML=plans.map((p,i)=>{
+    const count=workers.filter(w=>w.plan===p.name).length;
+    return `<tr>
+      <td><span class="badge ${p.name==='Plan D'?'b':p.name==='Plan C'?'g':p.name==='Plan B'?'gold':''}">${p.name}</span></td>
+      <td>₨${fmt(p.deposit)}</td>
+      <td style="color:var(--green)">${p.rate}%</td>
+      <td>${count}</td>
+      <td><button class="btn sm" onclick="toast('${p.name} editing coming soon!')">Edit</button></td>
+    </tr>`;
+  }).join('');
+
+  // update plan selects in modals
+  const selects=['wnPlan','ewPlan','depPlan'];
+  selects.forEach(sid=>{
+    const sel=document.getElementById(sid);
+    if(sel)sel.innerHTML=plans.map(p=>`<option>${p.name} — ₨${fmt(p.deposit)} → ${p.rate}% monthly</option>`).join('');
+  });
+}
+
+function addPlan(){
+  const name=document.getElementById('npName').value.trim();
+  const dep=parseInt(document.getElementById('npDep').value)||0;
+  const rate=parseInt(document.getElementById('npRate').value)||0;
+  if(!name||!dep||!rate){toast('Fill all fields','err');return;}
+  const plans=getPlans();
+  plans.push({name,deposit:dep,rate});
+  DB.save('plans',plans);
+  renderPlansAdmin();
+  toast('Plan "'+name+'" created!','ok');
+  ['npName','npDep','npRate'].forEach(f=>{const e=document.getElementById(f);if(e)e.value='';});
+}
+
+function renderReferralAdmin(){
+  const workers=getWorkers();
+  const sorted=[...workers].sort((a,b)=>(b.refs||[]).length-(a.refs||[]).length);
+  const totalRefs=workers.reduce((a,w)=>a+(w.refs||[]).length,0);
+  const arT=document.getElementById('arTotal');if(arT)arT.textContent=totalRefs;
+  const arB=document.getElementById('arBonus');if(arB)arB.textContent='₨'+fmt(totalRefs*300);
+  const el=document.getElementById('topRefList');
+  if(!el)return;
+  el.innerHTML=sorted.filter(w=>(w.refs||[]).length>0).slice(0,6).map((w,i)=>`
+    <div class="rrow">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="rrank">${i+1}</div>
+        <div><div style="font-size:13px;">${w.name}</div><div style="font-size:11px;color:var(--text-muted);">${w.id}</div></div>
+      </div>
+      <span style="font-size:13px;color:var(--gold);">${(w.refs||[]).length} refs</span>
+    </div>`).join('')||'<div class="empty">No referrals yet</div>';
+}
+
+function exportWorkers(){
+  const workers=getWorkers();
+  const csv=['Name,ID,Plan,Balance,Profit,Status',...workers.map(w=>`${w.name},${w.id},${w.plan},${w.bal},${w.profit},${w.status}`)].join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='goldleaf_workers.csv';
+  a.click();
+  toast('Workers exported!','ok');
+}
+
+function changeAdminPass(){
+  const old=document.getElementById('setOld').value;
+  const nw=document.getElementById('setNew').value;
+  const admin=getAdmin();
+  if(old!==admin.pass){toast('Current password is wrong','err');return;}
+  if(!nw||nw.length<6){toast('New password must be 6+ characters','err');return;}
+  admin.pass=nw;
+  DB.save('admin',admin);
+  document.getElementById('setOld').value='';
+  document.getElementById('setNew').value='';
+  toast('Admin password updated!','ok');
+}
+
+function resetAll(){
+  if(confirm('⚠ This will delete ALL workers and data. Are you sure?')){
+    localStorage.clear();
+    location.reload();
+  }
+}
+
+/* ════════════════════════════════
+   CHAT & ANNOUNCEMENTS
+════════════════════════════════ */
+function getChats(){return DB.load('chats',[]);}
+function saveChats(c){DB.save('chats',c);}
+function getAnn(){return DB.load('announcements',[]);}
+function saveAnn(a){DB.save('announcements',a);}
+
+function nowStr(){
+  const d=new Date();
+  return d.toLocaleDateString('en-PK',{month:'short',day:'numeric'})+' '+d.toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'});
+}
+
+function renderChatMembers(boxId){
+  const workers=getWorkers();
+  const el=document.getElementById(boxId);
+  if(!el)return;
+  el.innerHTML='<span style="color:var(--gold);font-size:10px;margin-right:4px;">ONLINE:</span>'
+    +workers.filter(w=>w.status==='active').map(w=>`<span class="cmem"><span class="ldot"></span>${w.name.split(' ')[0]}</span>`).join('')
+    +'<span class="cmem" style="background:rgba(224,85,85,.1);"><span class="ldot" style="background:var(--red);"></span>Admin</span>';
+}
+
+function renderChatBox(boxId, isAdmin){
+  const chats=getChats();
+  const el=document.getElementById(boxId);
+  if(!el)return;
+  if(!chats.length){el.innerHTML='<div class="chat-empty">No messages yet. Say hello! 👋</div>';return;}
+  el.innerHTML=chats.map(msg=>{
+    const isMe = isAdmin ? msg.senderId==='ADMIN-001' : msg.senderId===currentUser?.id;
+    const isAdminMsg = msg.senderId==='ADMIN-001';
+    let cls = isMe ? 'me' : (isAdminMsg ? 'admin-msg' : 'other');
+    return `<div class="cmsg ${cls}">
+      <div class="cmsg-name ${isAdminMsg&&!isMe?'admin-name':''}">${isMe?'You':msg.senderName}${isAdminMsg&&!isMe?' 🔴':''}</div>
+      <div class="cmsg-bubble">${msg.text}</div>
+      <div class="cmsg-time">${msg.time}</div>
+    </div>`;
+  }).join('');
+  el.scrollTop=el.scrollHeight;
+}
+
+function sendChat(){
+  const inp=document.getElementById('wChatInp');
+  const text=inp.value.trim();
+  if(!text||!currentUser)return;
+  const chats=getChats();
+  chats.push({senderId:currentUser.id,senderName:currentUser.name,text,time:nowStr()});
+  saveChats(chats);
+  inp.value='';
+  renderChatBox('wChatBox',false);
+}
+
+function sendAdminChat(){
+  const inp=document.getElementById('aChatInp');
+  const text=inp.value.trim();
+  if(!text)return;
+  const chats=getChats();
+  chats.push({senderId:'ADMIN-001',senderName:'Admin',text,time:nowStr()});
+  saveChats(chats);
+  inp.value='';
+  renderChatBox('aChatBox',true);
+}
+
+function renderAnnList(elId){
+  const anns=getAnn();
+  const el=document.getElementById(elId);
+  if(!el)return;
+  if(!anns.length){el.innerHTML='<div class="empty">No announcements yet</div>';return;}
+  el.innerHTML=[...anns].reverse().map(a=>`
+    <div class="ann-card ${a.type==='success'?'success':a.type==='warn'?'warn':''}">
+      <div class="ann-title">${a.type==='success'?'✅':a.type==='warn'?'⚠️':'ℹ️'} ${a.title}</div>
+      <div class="ann-body">${a.msg}</div>
+      <div class="ann-meta">📢 Admin · ${a.time}</div>
+    </div>`).join('');
+}
+
+function postAnnouncement(){
+  const title=document.getElementById('annTitle').value.trim();
+  const msg=document.getElementById('annMsg').value.trim();
+  const type=document.getElementById('annType').value;
+  if(!title||!msg){toast('Fill title and message','err');return;}
+  const anns=getAnn();
+  anns.push({title,msg,type,time:nowStr()});
+  saveAnn(anns);
+  document.getElementById('annTitle').value='';
+  document.getElementById('annMsg').value='';
+  renderAnnList('aAnnList');
+  toast('Announcement posted to all workers! 📢','ok');
+}
+
+/* ════════════════════════════════
+   HAMBURGER / MOBILE SIDEBAR
+════════════════════════════════ */
+function toggleSidebar(){
+  const sbs=document.querySelectorAll('.sb');
+  const ov=document.getElementById('sbOverlay');
+  let anyOpen=false;
+  sbs.forEach(sb=>{if(sb.closest('.screen.active')){sb.classList.toggle('open');anyOpen=sb.classList.contains('open');}});
+  ov.classList.toggle('open',anyOpen);
+}
+function closeSidebar(){
+  document.querySelectorAll('.sb').forEach(sb=>sb.classList.remove('open'));
+  document.getElementById('sbOverlay').classList.remove('open');
+}
+// Close sidebar after nav item click on mobile
+document.addEventListener('click',function(e){
+  if(e.target.closest('.ni')){
+    if(window.innerWidth<=680) closeSidebar();
+  }
+});
+
+/* ════════════════════════════════
+   INIT
+════════════════════════════════ */
+initData();
+</script>
+</body>
+</html>
